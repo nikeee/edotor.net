@@ -27,7 +27,9 @@ export default function ItemSelection({
 		}
 	};
 
-	void (import.meta.env.DEV && console.assert(!!label));
+	if (import.meta.env.DEV) {
+		console.assert(!!label);
+	}
 
 	return (
 		<li className="nav-item dropdown">

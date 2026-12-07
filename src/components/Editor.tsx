@@ -78,7 +78,9 @@ export default function Editor({ initialValue, onChangeValue, ref }: EditorProps
 
 				const model = e.getModel();
 				if (model === null) {
-					void (import.meta.env.DEV && console.log("Model is null"));
+					if (import.meta.env.DEV) {
+						console.log("Model is null");
+					}
 
 					return () => {
 						setExternalRef(null);
