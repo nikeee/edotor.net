@@ -31,6 +31,11 @@ self.MonacoEnvironment = {
 	},
 };
 
+const monacoThemes = {
+	light: { normal: "vs", highContrast: "hc-light" },
+	dark: { normal: "vs-dark", highContrast: "hc-black" },
+} as const;
+
 export type EditorProps = {
 	initialValue?: string | undefined;
 	theme: Theme;
@@ -43,7 +48,9 @@ export default function Editor({ initialValue, theme, onChangeValue, ref }: Edit
 
 	// Layout effect, so the editor never paints with the wrong theme
 	useLayoutEffect(() => {
-		editor.setTheme(theme === "dark" ? "vs-dark" : "vs");
+		// Keep the high contrast theme that Monaco would pick on its own when the OS asks for it
+		const contrast = matchMedia("(forced-colors: active)").matches ? "highContrast" : "normal";
+		editor.setTheme(monacoThemes[theme][contrast]);
 	}, [theme]);
 
 	return (
