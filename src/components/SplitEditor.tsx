@@ -6,6 +6,7 @@ import { Pane, SplitPane } from "react-split-pane";
 
 import { getSplitConfig, saveSplitConfig } from "../config.js";
 import type { SupportedEngine, SupportedFormat } from "../rendering.js";
+import type { Theme } from "../theme.js";
 
 const EditorLazy = lazy(() => import("./Editor.js"));
 const GraphPaneLazy = lazy(() => import("./GraphPane.js"));
@@ -19,6 +20,7 @@ export type SplitEditorProps = {
 	initialSource: string;
 	format: SupportedFormat;
 	engine: SupportedEngine;
+	theme: Theme;
 	onSourceChange: () => void;
 	ref?: React.Ref<SplitEditorHandle>;
 };
@@ -47,10 +49,12 @@ export default function SplitEditor({
 	initialSource,
 	format,
 	engine,
+	theme,
 	onSourceChange,
 	ref,
 }: SplitEditorProps) {
 	const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
+	const loaderColor = theme === "dark" ? "#ffffff" : "#000000";
 
 	const [initialValue] = useState(initialSource);
 
@@ -76,13 +80,14 @@ export default function SplitEditor({
 					<Suspense
 						fallback={
 							<div style={loadingStyle}>
-								<BarLoader />
+								<BarLoader color={loaderColor} />
 							</div>
 						}
 					>
 						<EditorLazy
 							ref={editorRef}
 							initialValue={initialValue}
+							theme={theme}
 							onChangeValue={(value, errors) => {
 								if (errors === 0) {
 									setState({ dotSrc: value });
@@ -104,7 +109,7 @@ export default function SplitEditor({
 					<Suspense
 						fallback={
 							<div style={loadingStyle}>
-								<BarLoader />
+								<BarLoader color={loaderColor} />
 							</div>
 						}
 					>
@@ -113,6 +118,7 @@ export default function SplitEditor({
 							dotSrc={sourceToRender}
 							engine={engine}
 							format={format}
+							theme={theme}
 						/>
 					</Suspense>
 				</ErrorBoundary>

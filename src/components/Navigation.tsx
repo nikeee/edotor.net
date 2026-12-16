@@ -2,6 +2,7 @@ import { useId } from "react";
 
 import type { SupportedEngine } from "../rendering";
 import { samples } from "../samples/index.js";
+import { type ThemePreference, themePreferences } from "../theme.js";
 import { displayFormats, type ExportableFormat, supportedEngines } from "../viz.js";
 
 import ItemMenu from "./ItemMenu.js";
@@ -17,6 +18,9 @@ export type NavigationProps = {
 	currentEngine: SupportedEngine;
 	changeEngine: (engine: SupportedEngine) => void;
 
+	currentTheme: ThemePreference;
+	changeTheme: (theme: ThemePreference) => void;
+
 	share: () => boolean;
 };
 
@@ -25,6 +29,8 @@ export default function Navigation({
 	exportAs,
 	currentEngine,
 	changeEngine,
+	currentTheme,
+	changeTheme,
 	share,
 }: NavigationProps) {
 	const navbarId = useId();
@@ -56,6 +62,13 @@ export default function Navigation({
 							possibleItems={supportedEngines}
 							label="Engine:"
 							selectionClassName="engine"
+						/>
+
+						<ItemSelection
+							onChangeItem={changeTheme}
+							defaultItem={currentTheme}
+							possibleItems={themePreferences}
+							label="Theme:"
 						/>
 					</ul>
 				</div>

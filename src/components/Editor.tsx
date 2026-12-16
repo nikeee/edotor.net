@@ -2,9 +2,10 @@ import { editor, KeyCode, KeyMod, languages } from "monaco-editor/editor.js";
 import "monaco-editor/features/register.all.js";
 import editorWorker from "monaco-editor/editor/editor.worker.js?worker";
 import type React from "react";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { registerCommands, service } from "../dot-monaco/index.js";
+import type { Theme } from "../theme.js";
 
 languages.register(service.language);
 languages.setMonarchTokensProvider("dot", service.monarchTokens);
@@ -32,12 +33,18 @@ self.MonacoEnvironment = {
 
 export type EditorProps = {
 	initialValue?: string | undefined;
+	theme: Theme;
 	onChangeValue: (value: string, errorCount: number) => void;
 	ref?: React.Ref<editor.IStandaloneCodeEditor | null>;
 };
 
-export default function Editor({ initialValue, onChangeValue, ref }: EditorProps) {
+export default function Editor({ initialValue, theme, onChangeValue, ref }: EditorProps) {
 	const initialValueRef = useRef(initialValue);
+
+	// Layout effect, so the editor never paints with the wrong theme
+	useLayoutEffect(() => {
+		editor.setTheme(theme === "dark" ? "vs-dark" : "vs");
+	}, [theme]);
 
 	return (
 		<div
