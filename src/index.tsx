@@ -9,10 +9,18 @@ import "./index.css";
 
 import Navigation from "./components/Navigation.js";
 import SplitEditor, { type SplitEditorHandle } from "./components/SplitEditor.js";
-import { getLastState, mergeStates, saveLastEngine, saveLastSource } from "./config.js";
+import {
+	getLastState,
+	getThemePreference,
+	mergeStates,
+	saveLastEngine,
+	saveLastSource,
+	saveThemePreference,
+} from "./config.js";
 import { FileSaver } from "./FileSaver.js";
 import { exportAs, type SupportedEngine, saveSource } from "./rendering.js";
 import { tutorial } from "./samples/index.js";
+import { useTheme } from "./theme.js";
 import { assertNever, copyToClipboard, getShareUrl, getSourceFromUrl } from "./utils.js";
 import { supportedEngines } from "./viz.js";
 
@@ -35,6 +43,13 @@ function App({ initialText, initialEngine }: AppProps) {
 	const autoSaveTimeoutRef = useRef<Timeout | undefined>(undefined);
 	const initialSource = initialText ? initialText : tutorial;
 
+	const [themePreference, setThemePreference] = useState(getThemePreference);
+	const theme = useTheme(themePreference);
+
+	useEffect(() => {
+		document.documentElement.dataset.bsTheme = theme;
+	}, [theme]);
+
 	useEffect(() => {
 		return () => {
 			if (typeof autoSaveTimeoutRef.current !== "undefined") {
@@ -51,6 +66,11 @@ function App({ initialText, initialEngine }: AppProps) {
 					saveLastEngine(engine);
 				}}
 				currentEngine={engine}
+				changeTheme={newPreference => {
+					setThemePreference(newPreference);
+					saveThemePreference(newPreference);
+				}}
+				currentTheme={themePreference}
 				exportAs={format => {
 					const dotSrc = editorRef.current?.getSource();
 					if (!dotSrc) {
@@ -97,6 +117,7 @@ function App({ initialText, initialEngine }: AppProps) {
 				initialSource={initialSource}
 				format="svg"
 				engine={engine}
+				theme={theme}
 				onSourceChange={() => {
 					if (typeof autoSaveTimeoutRef.current !== "undefined") {
 						clearTimeout(autoSaveTimeoutRef.current);

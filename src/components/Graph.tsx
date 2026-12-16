@@ -7,6 +7,7 @@ import {
 	type SupportedEngine,
 	type SupportedFormat,
 } from "../rendering.js";
+import type { Theme } from "../theme.js";
 import { removeChildren } from "../utils.js";
 
 import "./Graph.css";
@@ -52,6 +53,7 @@ export type GraphProps = {
 	dotSrc: string;
 	format: SupportedFormat;
 	engine: SupportedEngine;
+	theme: Theme;
 };
 
 export default class Graph extends Component<GraphProps, GraphState> {
@@ -61,7 +63,7 @@ export default class Graph extends Component<GraphProps, GraphState> {
 	state: GraphState = emptyState;
 
 	async #updateGraph(): Promise<void> {
-		const { dotSrc, format, engine } = this.props;
+		const { dotSrc, format, engine, theme } = this.props;
 
 		// If the input is empty (or only whitespace), render nothing.
 		if (!dotSrc.match(/\S+/)) {
@@ -71,7 +73,7 @@ export default class Graph extends Component<GraphProps, GraphState> {
 
 		let element: RenderResult;
 		try {
-			element = await renderElement(dotSrc, format, engine);
+			element = await renderElement(dotSrc, format, engine, theme);
 		} catch (e: any) {
 			this.setState({ error: e.message });
 			return;
@@ -95,12 +97,13 @@ export default class Graph extends Component<GraphProps, GraphState> {
 	}
 
 	componentDidUpdate(prevProps: GraphProps, prevState: GraphState) {
-		const { dotSrc, format, engine } = this.props;
+		const { dotSrc, format, engine, theme } = this.props;
 
 		if (
 			dotSrc !== prevProps.dotSrc ||
 			format !== prevProps.format ||
-			engine !== prevProps.engine
+			engine !== prevProps.engine ||
+			theme !== prevProps.theme
 		) {
 			void this.#updateGraph().catch(() => {}); // no awaiting promise here
 		}

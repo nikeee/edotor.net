@@ -1,6 +1,6 @@
 {
   "name": "edotor.net",
-  "version": "2.9.2",
+  "version": "2.10.0",
   "private": true,
   "description": "Online Graphviz fiddle with language support",
   "license": "MIT",
@@ -16,14 +16,14 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@viz-js/viz": "^3.31.0",
+    "@viz-js/viz": "^3.32.0",
     "bootstrap": "^5.3.9",
-    "dot-language-support": "^4.4.5",
+    "dot-language-support": "^4.5.1",
     "monaco-editor": "^0.58.0",
     "pako": "^3.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-error-boundary": "^6.1.6",
+    "react-error-boundary": "^6.1.7",
     "react-spinners": "^0.17.1",
     "react-split-pane": "^3.3.0",
     "svg-pan-zoom": "3.6.2",
@@ -32,20 +32,23 @@
   "devDependencies": {
     "@rolldown/plugin-babel": "^0.3.2",
     "@types/bootstrap": "^5.2.11",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "oxc-transform-react": "^0.163.0",
     "typescript": "^7.0.2",
     "vite-plugin-ejs": "^2.0.0",
     "vite-plugin-static-copy": "^4.1.1",
     "vite-plus": "1.9.0",
-    "oxc-transform-react": "^0.158.0",
     "vscode-languageserver-types": "^3.18.6"
   },
   "overrides": {
+    "@vitejs/plugin-react": {
+      "oxc-transform-react": "$oxc-transform-react"
+    },
     "react": "$react",
     "react-dom": "$react-dom",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"

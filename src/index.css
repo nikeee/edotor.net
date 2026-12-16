@@ -18,6 +18,11 @@
 	height: calc(100vh - 56px) !important;
 }
 
+[data-bs-theme="dark"] .split-pane {
+	--split-pane-divider-color: rgba(255, 255, 255, 0.2);
+	--split-pane-divider-color-hover: rgba(255, 255, 255, 0.5);
+}
+
 /* Override inline width:1px set by the component so the divider is actually visible */
 .split-pane-divider.horizontal {
 	width: var(--split-pane-divider-size) !important;

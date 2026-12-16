@@ -6,7 +6,7 @@ export interface ItemMenuItem<T> {
 export interface ItemMenuProps<T> {
 	items: readonly ItemMenuItem<T>[];
 	onClickItem(item: ItemMenuItem<T>["value"]): void;
-	label: string;
+	label: React.ReactNode;
 }
 export default function ItemMenu<TItem>(props: ItemMenuProps<TItem>) {
 	return (

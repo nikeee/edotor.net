@@ -2,13 +2,20 @@ import { useId } from "react";
 
 import type { SupportedEngine } from "../rendering";
 import { samples } from "../samples/index.js";
+import { type ThemePreference, themePreferences } from "../theme.js";
 import { displayFormats, type ExportableFormat, supportedEngines } from "../viz.js";
 
+import { DownloadIcon, ThemeIcon } from "./Icons.js";
 import ItemMenu from "./ItemMenu.js";
 import ItemSelection from "./ItemSelection.js";
 import SiteLogo from "./SiteLogo.js";
 import TooltipButton from "./TooltipButton.js";
 import Version from "./Version.js";
+
+const themeItems = themePreferences.map(preference => ({
+	value: preference,
+	display: preference,
+}));
 
 export type NavigationProps = {
 	loadSample: (sampleName: string) => void;
@@ -16,6 +23,9 @@ export type NavigationProps = {
 
 	currentEngine: SupportedEngine;
 	changeEngine: (engine: SupportedEngine) => void;
+
+	currentTheme: ThemePreference;
+	changeTheme: (theme: ThemePreference) => void;
 
 	share: () => boolean;
 };
@@ -25,6 +35,8 @@ export default function Navigation({
 	exportAs,
 	currentEngine,
 	changeEngine,
+	currentTheme,
+	changeTheme,
 	share,
 }: NavigationProps) {
 	const navbarId = useId();
@@ -48,7 +60,15 @@ export default function Navigation({
 					<ul className="navbar-nav me-auto">
 						<ItemMenu onClickItem={loadSample} items={samples} label="Load Sample" />
 
-						<ItemMenu onClickItem={exportAs} items={displayFormats} label="Download" />
+						<ItemMenu
+							onClickItem={exportAs}
+							items={displayFormats}
+							label={
+								<>
+									<DownloadIcon /> Download
+								</>
+							}
+						/>
 
 						<ItemSelection
 							onChangeItem={changeEngine}
@@ -56,6 +76,18 @@ export default function Navigation({
 							possibleItems={supportedEngines}
 							label="Engine:"
 							selectionClassName="engine"
+						/>
+
+						<ItemMenu
+							onClickItem={changeTheme}
+							items={themeItems}
+							label={
+								<>
+									<ThemeIcon preference={currentTheme} />
+									{/* The collapsed menu is a vertical list, where a lone icon looks lost */}
+									<span className="d-md-none"> Theme</span>
+								</>
+							}
 						/>
 					</ul>
 				</div>
@@ -67,7 +99,7 @@ export default function Navigation({
 						rel="noopener noreferrer"
 						href="//www.graphviz.org/documentation/"
 					>
-						Graphviz Documentation
+						Docs
 					</a>
 				</div>
 

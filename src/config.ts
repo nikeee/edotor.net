@@ -1,10 +1,13 @@
 import type { SupportedEngine } from "./rendering.js";
+import type { ThemePreference } from "./theme.js";
 import type { ShareData } from "./utils.js";
 import { isSupportedEngine } from "./viz.js";
 
 const SPLIT_POS_NAME = "splitPos";
 const LAST_SOURCE = "lastSource";
 const LAST_ENGINE = "lastEngine";
+// Also read by the inline script in index.html
+const THEME = "theme";
 
 export function saveSplitConfig(size?: string | number): void {
 	if (size) {
@@ -37,6 +40,15 @@ export function saveLastEngine(lastEngine: SupportedEngine | undefined): void {
 function getLastEngine(): SupportedEngine | undefined {
 	const e = localStorage.getItem(LAST_ENGINE);
 	return isSupportedEngine(e) ? e : undefined;
+}
+
+export function saveThemePreference(preference: ThemePreference): void {
+	localStorage.setItem(THEME, preference);
+}
+
+export function getThemePreference(): ThemePreference {
+	const preference = localStorage.getItem(THEME);
+	return preference === "light" || preference === "dark" ? preference : "system";
 }
 
 export function saveLastState(state: ShareData) {

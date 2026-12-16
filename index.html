@@ -9,6 +9,15 @@
 <meta name=application-name content=Edotor>
 <meta name=description content="Your favourite online Graphviz editor">
 <meta name=keywords content="DOT,graphviz,viz.js,monaco,editor,ide,language,features">
+<script>
+	// Set the theme before the first paint to avoid a flash. src/index.tsx keeps it up to date afterwards.
+	{
+		const t = localStorage.getItem("theme");
+		document.documentElement.dataset.bsTheme = t === "light" || t === "dark"
+			? t
+			: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+	}
+</script>
 <% if (includeMatomo) { %>
 <script type=text/javascript>
 	var _paq = _paq || [];
