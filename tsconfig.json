@@ -12,11 +12,10 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
 
-    "types": ["node", "bootstrap", "react", "react-dom"],
+    "types": ["node", "bootstrap"],
 
     "allowSyntheticDefaultImports": true,
 
-    "jsx": "react-jsx",
     "strict": true,
 
     "removeComments": true,
