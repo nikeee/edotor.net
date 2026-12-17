@@ -1,4 +1,3 @@
-import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, lazyPlugins } from "vite-plus";
 import { ViteEjsPlugin } from "vite-plugin-ejs";
 import { viteStaticCopy } from "vite-plugin-static-copy";
@@ -14,12 +13,8 @@ export default defineConfig(({ mode }) => {
 			arrowParens: "avoid",
 		},
 		lint: {
-			plugins: ["typescript", "react"],
+			plugins: ["typescript"],
 			jsPlugins: [
-				{
-					name: "react-hooks-js",
-					specifier: "eslint-plugin-react-hooks",
-				},
 				{
 					name: "vite-plus",
 					specifier: "vite-plus/oxlint-plugin",
@@ -54,9 +49,6 @@ export default defineConfig(({ mode }) => {
 					},
 				},
 			),
-			react({
-				compiler: true,
-			}),
 		]),
 	};
 });

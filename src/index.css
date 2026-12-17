@@ -10,12 +10,21 @@
 	opacity: 0.5;
 }
 .split-pane {
+	--split-pane-divider-size: 11px;
+	--split-pane-divider-hit-area: 5px;
 	--split-pane-divider-color: rgba(0, 0, 0, 0.2);
 	--split-pane-divider-color-hover: rgba(0, 0, 0, 0.5);
+	--split-pane-focus-color: #2196f3;
+	--split-pane-focus-bg: rgba(33, 150, 243, 0.1);
 	--split-pane-transition-duration: 2s;
 
-	/* v3 uses height:100% (flex), so use viewport units to account for the navbar */
-	height: calc(100vh - 56px) !important;
+	display: flex;
+	flex-direction: row;
+	width: 100%;
+	position: relative;
+	overflow: hidden;
+	/* Use viewport units to account for the navbar */
+	height: calc(100vh - 56px);
 }
 
 [data-bs-theme="dark"] .split-pane {
@@ -23,7 +32,102 @@
 	--split-pane-divider-color-hover: rgba(255, 255, 255, 0.5);
 }
 
-/* Override inline width:1px set by the component so the divider is actually visible */
-.split-pane-divider.horizontal {
-	width: var(--split-pane-divider-size) !important;
+.split-pane-pane {
+	position: relative;
+	outline: none;
+	overflow: auto;
+	flex: none;
+	height: 100%;
+}
+
+/* The divider takes 1px in the layout, the transparent borders widen its hit area */
+.split-pane-divider {
+	flex: none;
+	position: relative;
+	z-index: 1;
+	box-sizing: border-box;
+	user-select: none;
+	touch-action: none;
+	width: var(--split-pane-divider-size);
+	margin: 0 calc(var(--split-pane-divider-hit-area) * -1);
+	border-left: var(--split-pane-divider-hit-area) solid transparent;
+	border-right: var(--split-pane-divider-hit-area) solid transparent;
+	cursor: col-resize;
+	background-clip: padding-box;
+	background-color: var(--split-pane-divider-color);
+	transition: background-color var(--split-pane-transition-duration) ease;
+}
+
+.split-pane-divider:hover {
+	background-color: var(--split-pane-divider-color-hover);
+}
+
+.split-pane-divider:focus {
+	outline: 2px solid var(--split-pane-focus-color);
+	outline-offset: -2px;
+	background-color: var(--split-pane-focus-bg);
+}
+
+.split-pane-divider:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.loading {
+	position: absolute;
+	display: flex;
+	inset: 0;
+	justify-content: center;
+	align-items: center;
+}
+
+.bar-loader {
+	color: #000;
+	position: relative;
+	width: 100px;
+	height: 4px;
+	overflow: hidden;
+	background-color: color-mix(in srgb, currentColor 20%, transparent);
+	background-clip: padding-box;
+}
+
+[data-bs-theme="dark"] .bar-loader {
+	color: #fff;
+}
+
+.bar-loader span {
+	position: absolute;
+	height: 4px;
+	background-color: currentColor;
+	background-clip: padding-box;
+	border-radius: 2px;
+	will-change: left, right;
+	animation: 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite forwards bar-loader-long;
+}
+
+.bar-loader span + span {
+	animation: 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite forwards bar-loader-short;
+}
+
+@keyframes bar-loader-long {
+	0% {
+		left: -35%;
+		right: 100%;
+	}
+	60%,
+	100% {
+		left: 100%;
+		right: -90%;
+	}
+}
+
+@keyframes bar-loader-short {
+	0% {
+		left: -200%;
+		right: 100%;
+	}
+	60%,
+	100% {
+		left: 107%;
+		right: -8%;
+	}
 }
