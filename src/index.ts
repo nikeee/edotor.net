@@ -130,3 +130,9 @@ const initialState = mergeStates(getSourceFromUrl(new URL(window.location.href))
 document
 	.getElementById("root")!
 	.append(App({ initialText: initialState.source, initialEngine: initialState.engine }));
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+	navigator.serviceWorker
+		.register("/sw.js")
+		.catch(err => console.error("Service worker registration failed", err));
+}
