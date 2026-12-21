@@ -15,7 +15,7 @@
 	// Set the theme before the first paint to avoid a flash. src/index.ts keeps it up to date afterwards.
 	{
 		const t = localStorage.getItem("theme");
-		document.documentElement.dataset.bsTheme = t === "light" || t === "dark"
+		document.documentElement.dataset.theme = t === "light" || t === "dark"
 			? t
 			: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 	}

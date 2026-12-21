@@ -1,6 +1,6 @@
 type Rgb = [number, number, number];
 
-/** Body background of Bootstrap's dark theme, which shows through the transparent graph */
+/** Body background of the dark theme (see index.css), which shows through the transparent graph */
 const pageBackground: Rgb = [0x21, 0x25, 0x29];
 const lightInk = "#dee2e6";
 /** For lines that run across light and dark backgrounds alike, like an edge between two white clusters */

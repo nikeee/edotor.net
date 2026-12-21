@@ -1,3 +1,63 @@
+*,
+::before,
+::after {
+	box-sizing: border-box;
+}
+
+:root {
+	--body-color: light-dark(#212529, #dee2e6);
+	--body-bg: light-dark(#fff, #212529);
+
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+body {
+	margin: 0;
+	background-color: var(--body-bg);
+	color: var(--body-color);
+	font-family:
+		system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
+		"Liberation Sans", Arial, sans-serif;
+	line-height: 1.5;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
+}
+
+a {
+	color: light-dark(#0d6efd, #6ea8fe);
+}
+
+a:hover {
+	color: light-dark(#0a58ca, #8bb9fe);
+}
+
+svg {
+	vertical-align: middle;
+}
+
+button,
+input,
+select,
+textarea {
+	margin: 0;
+	font-family: inherit;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+button {
+	border-radius: 0;
+}
+
+button:not(:disabled) {
+	cursor: pointer;
+}
+
 .external-link::after {
 	content: "";
 	background: url("./arrow-up-right.svg") no-repeat;
@@ -12,8 +72,8 @@
 .split-pane {
 	--split-pane-divider-size: 11px;
 	--split-pane-divider-hit-area: 5px;
-	--split-pane-divider-color: rgba(0, 0, 0, 0.2);
-	--split-pane-divider-color-hover: rgba(0, 0, 0, 0.5);
+	--split-pane-divider-color: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.2));
+	--split-pane-divider-color-hover: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5));
 	--split-pane-focus-color: #2196f3;
 	--split-pane-focus-bg: rgba(33, 150, 243, 0.1);
 	--split-pane-transition-duration: 2s;
@@ -25,11 +85,6 @@
 	overflow: hidden;
 	/* Use viewport units to account for the navbar */
 	height: calc(100vh - 56px);
-}
-
-[data-bs-theme="dark"] .split-pane {
-	--split-pane-divider-color: rgba(255, 255, 255, 0.2);
-	--split-pane-divider-color-hover: rgba(255, 255, 255, 0.5);
 }
 
 .split-pane-pane {
@@ -81,17 +136,13 @@
 }
 
 .bar-loader {
-	color: #000;
+	color: light-dark(#000, #fff);
 	position: relative;
 	width: 100px;
 	height: 4px;
 	overflow: hidden;
 	background-color: color-mix(in srgb, currentColor 20%, transparent);
 	background-clip: padding-box;
-}
-
-[data-bs-theme="dark"] .bar-loader {
-	color: #fff;
 }
 
 .bar-loader span {

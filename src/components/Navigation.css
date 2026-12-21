@@ -1,0 +1,284 @@
+/* The navbar is dark in both themes, only the popovers follow the theme */
+.navbar {
+	--navbar-color: rgb(255 255 255 / 55%);
+	--navbar-hover-color: rgb(255 255 255 / 75%);
+	--navbar-active-color: #fff;
+
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.5rem 0.75rem;
+	background-color: #212529;
+}
+
+.navbar-brand {
+	padding: 0.3125rem 0;
+	margin-right: 1rem;
+	font-size: 1.25rem;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.navbar-toggler {
+	padding: 0.25rem 0.75rem;
+	border: 1px solid rgb(255 255 255 / 10%);
+	border-radius: 0.375rem;
+	background-color: transparent;
+	color: var(--navbar-color);
+	font-size: 1.25rem;
+	line-height: 1;
+	transition: box-shadow 0.15s ease-in-out;
+}
+
+.navbar-toggler:focus {
+	outline: 0;
+	box-shadow: 0 0 0 0.25rem;
+}
+
+.navbar-toggler-icon {
+	display: inline-block;
+	width: 1.5em;
+	height: 1.5em;
+	vertical-align: middle;
+	background: url("../menu.svg") center / 100% no-repeat;
+}
+
+.navbar-collapse {
+	flex: 1 1 100%;
+}
+
+.navbar-nav {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nav-link {
+	display: block;
+	padding: 0.5rem 0;
+	border: 0;
+	background: none;
+	color: var(--navbar-color);
+	text-decoration: none;
+	transition: color 0.15s ease-in-out;
+}
+
+.nav-link:hover,
+.nav-link:focus {
+	color: var(--navbar-hover-color);
+}
+
+.nav-link:focus-visible {
+	outline: 0;
+	box-shadow: 0 0 0 0.25rem rgb(13 110 253 / 25%);
+}
+
+@media (width < 768px) {
+	.navbar-toggler[aria-expanded="false"] + .navbar-collapse {
+		display: none;
+	}
+
+	/* Browsers that cannot animate to "auto" open the menu instantly */
+	@supports (interpolate-size: allow-keywords) {
+		@media (prefers-reduced-motion: no-preference) {
+			.navbar-collapse {
+				interpolate-size: allow-keywords;
+				animation: navbar-expand 0.35s ease;
+			}
+		}
+	}
+}
+
+@keyframes navbar-expand {
+	from {
+		height: 0;
+		overflow: hidden;
+	}
+	to {
+		height: auto;
+		overflow: hidden;
+	}
+}
+
+@media (width >= 768px) {
+	.navbar {
+		flex-wrap: nowrap;
+	}
+
+	.navbar-toggler,
+	.navbar-collapsed-only {
+		display: none;
+	}
+
+	.navbar-collapse {
+		flex-basis: auto;
+	}
+
+	.navbar-nav {
+		flex-direction: row;
+	}
+
+	.nav-link {
+		padding-inline: 0.5rem;
+	}
+}
+
+.dropdown {
+	anchor-name: --dropdown;
+	anchor-scope: --dropdown;
+}
+
+.dropdown:has(> :popover-open) > .dropdown-toggle {
+	color: var(--navbar-active-color);
+}
+
+.dropdown-toggle {
+	white-space: nowrap;
+}
+
+.dropdown-toggle::after {
+	content: "";
+	display: inline-block;
+	margin-left: 0.255em;
+	vertical-align: 0.255em;
+	border: 0.3em solid transparent;
+	border-top-color: currentColor;
+	border-bottom: 0;
+}
+
+.dropdown-menu {
+	position-anchor: --dropdown;
+	position-area: bottom span-right;
+	position-try-fallbacks: flip-inline;
+	inset: auto;
+	margin: 0.125rem 0 0;
+	/* As wide as the navbar when that is collapsed, because the list items are */
+	min-width: max(10rem, anchor-size(width));
+	max-height: calc(100% - 0.125rem);
+	padding: 0.5rem 0;
+	border: 1px solid light-dark(rgb(0 0 0 / 17.5%), rgb(255 255 255 / 15%));
+	border-radius: 0.375rem;
+	background-color: var(--body-bg);
+	background-clip: padding-box;
+	color: var(--body-color);
+}
+
+.dropdown-item {
+	display: block;
+	width: 100%;
+	padding: 0.25rem 1rem;
+	border: 0;
+	background-color: transparent;
+	color: inherit;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+	background-color: light-dark(#f8f9fa, #2b3035);
+}
+
+.dropdown-item:active {
+	background-color: #0d6efd;
+	color: #fff;
+}
+
+.btn {
+	anchor-name: --tooltip-button;
+	padding: 0.25rem 0.5rem;
+	border: 1px solid #6c757d;
+	border-radius: 0.25rem;
+	background-color: #6c757d;
+	color: #fff;
+	font-size: 0.875rem;
+	user-select: none;
+	transition:
+		background-color 0.15s ease-in-out,
+		border-color 0.15s ease-in-out,
+		box-shadow 0.15s ease-in-out;
+}
+
+.btn:hover,
+.btn:focus-visible {
+	border-color: #565e64;
+	background-color: #5c636a;
+}
+
+.btn:focus-visible {
+	outline: 0;
+	box-shadow: 0 0 0 0.25rem rgb(130 138 145 / 50%);
+}
+
+.btn:active {
+	border-color: #51585e;
+	background-color: #565e64;
+}
+
+.tooltip {
+	--tooltip-bg: light-dark(#000, #fff);
+
+	position-anchor: --tooltip-button;
+	position-area: left;
+	position-try-fallbacks: flip-inline;
+	inset: auto;
+	margin: 0 6px 0 0;
+	max-width: 200px;
+	padding: 0.25rem 0.5rem;
+	overflow: visible;
+	border: 0;
+	border-radius: 0.375rem;
+	background-color: var(--tooltip-bg);
+	/* There is an arrow on both sides. Only the side facing the button has a margin, so this cuts off the other. */
+	clip-path: margin-box;
+	color: var(--body-bg);
+	font-size: 0.875rem;
+	text-align: center;
+	opacity: 0;
+	transition:
+		opacity 0.15s linear,
+		display 0.15s allow-discrete,
+		overlay 0.15s allow-discrete;
+}
+
+.tooltip:popover-open {
+	opacity: 0.9;
+}
+
+@starting-style {
+	.tooltip:popover-open {
+		opacity: 0;
+	}
+}
+
+.tooltip::before,
+.tooltip::after {
+	content: "";
+	position: absolute;
+	top: calc(50% - 0.4rem);
+	border: 0.4rem solid transparent;
+}
+
+.tooltip::before {
+	right: calc(100% - 1px);
+	border-left-width: 0;
+	border-right-color: var(--tooltip-bg);
+}
+
+.tooltip::after {
+	left: calc(100% - 1px);
+	border-right-width: 0;
+	border-left-color: var(--tooltip-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.navbar-toggler,
+	.nav-link,
+	.btn,
+	.tooltip {
+		transition: none;
+	}
+}

@@ -1,5 +1,7 @@
 import { h } from "../dom.js";
 
+import Dropdown from "./Dropdown.js";
+
 export type TItem = string;
 
 export interface ItemSelectionProps {
@@ -34,29 +36,8 @@ export default function ItemSelection({
 		console.assert(!!label);
 	}
 
-	return h(
-		"li",
-		{ class: "nav-item dropdown" },
-		h(
-			"span",
-			{
-				class: "nav-link dropdown-toggle",
-				"data-bs-toggle": "dropdown",
-				"aria-haspopup": "true",
-			},
-			`${label} `,
-			selection,
-		),
-		h(
-			"div",
-			{ class: "dropdown-menu" },
-			...possibleItems.map(e =>
-				h(
-					"button",
-					{ class: "dropdown-item", type: "button", onclick: () => handleChange(e) },
-					e,
-				),
-			),
-		),
+	return Dropdown(
+		[`${label} `, selection],
+		possibleItems.map(e => ({ display: e, onClick: () => handleChange(e) })),
 	);
 }

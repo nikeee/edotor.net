@@ -12,7 +12,7 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
 
-    "types": ["node", "bootstrap"],
+    "types": ["node"],
 
     "allowSyntheticDefaultImports": true,
 

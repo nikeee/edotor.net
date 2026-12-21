@@ -1,6 +1,3 @@
-import "bootstrap";
-import "bootstrap/dist/css/bootstrap.min.css";
-
 import "./index.css";
 
 import Navigation from "./components/Navigation.js";
@@ -40,13 +37,13 @@ function App({ initialText, initialEngine }: AppProps) {
 
 	let themePreference = getThemePreference();
 	let theme = resolveTheme(themePreference);
-	document.documentElement.dataset.bsTheme = theme;
+	document.documentElement.dataset.theme = theme;
 
 	const updateTheme = () => {
 		const newTheme = resolveTheme(themePreference);
 		if (newTheme !== theme) {
 			theme = newTheme;
-			document.documentElement.dataset.bsTheme = theme;
+			document.documentElement.dataset.theme = theme;
 			splitEditor.setTheme(theme);
 		}
 	};
