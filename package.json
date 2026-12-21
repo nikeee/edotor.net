@@ -1,6 +1,6 @@
 {
   "name": "edotor.net",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Online Graphviz fiddle with language support",
   "license": "MIT",
