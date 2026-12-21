@@ -34,6 +34,6 @@
     "vscode-languageserver-types": "^3.18.6"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
   }
 }
