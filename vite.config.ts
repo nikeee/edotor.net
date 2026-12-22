@@ -44,8 +44,7 @@ export default defineConfig(({ mode }) => {
 			}),
 			ViteEjsPlugin(
 				{
-					includeMatomo: !!env.VITE_MATOMO_API_BASE,
-					matomoApiBase: env.VITE_MATOMO_API_BASE,
+					umamiUrl: env.VITE_UMAMI_URL,
 					version: env.VITE_VERSION,
 				},
 				{

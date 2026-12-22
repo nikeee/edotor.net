@@ -6,5 +6,5 @@ interface ImportMeta {
 
 interface ImportMetaEnv {
 	readonly VITE_VERSION: string;
-	readonly VITE_MATOMO_API_BASE: string;
+	readonly VITE_UMAMI_URL: string;
 }

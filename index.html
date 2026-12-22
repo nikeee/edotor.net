@@ -21,16 +21,17 @@
 			: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 	}
 </script>
-<% if (includeMatomo) { %>
-<script type=text/javascript>
-	var _paq = _paq || [];
-	_paq.push(["disableCookies"], ["trackPageView"], ["enableLinkTracking"]);
-	(function() {
-		const u="<%= matomoApiBase %>";
-		_paq.push(["setTrackerUrl", u+"piwik.php"], ["setSiteId", "1"]);
-		const d=document, g=d.createElement("script"), s=d.getElementsByTagName("script")[0];
-		g.type="text/javascript"; g.async=true; g.defer=true; g.src=u+"matomo.js"; s.parentNode.insertBefore(g,s);
-	})();
+<% if (umamiUrl) { %>
+<!-- Shared links have the graph in the hash, it must not get into the statistics -->
+<script defer src="<%= umamiUrl %>/script.js" data-website-id="347399be-cfc8-4c41-8bcb-9495cc2e9c4a" data-domains="edotor.net" data-exclude-hash="true"></script>
+<script>
+	// Umami only counts page views by itself. Exports are clicks on blob: and data: links.
+	addEventListener("click", e => {
+		const a = e.target.closest?.("a[href]");
+		if (!a) return;
+		if (/^(blob|data):/.test(a.href)) window.umami?.track("export");
+		else if (/^http/.test(a.href) && a.host !== location.host) window.umami?.track("outlink", { url: a.href });
+	}, true);
 </script>
 <% } %>
 <!--v<%= version %>-->

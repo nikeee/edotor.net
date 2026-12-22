@@ -25,7 +25,7 @@ jobs:
       - run: npm ci
       - run: node --run build
         env:
-          VITE_MATOMO_API_BASE: ${{ vars.MATOMO_API_BASE }}
+          VITE_UMAMI_URL: https://stats.edotor.net
 
       - uses: actions/upload-pages-artifact@v5
         with:
