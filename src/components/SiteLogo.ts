@@ -1,12 +1,10 @@
 import { h } from "../dom.js";
 
 export default function SiteLogo() {
-	// E.||
 	return h(
-		"span",
-		{ style: "color: #fff" },
-		"E",
-		h("span", { style: "color: #808080" }, "dot"),
-		"or",
+		"a",
+		{ class: "navbar-brand", href: "//edotor.net", "aria-label": "Edotor" },
+		h("img", { src: "/favicon/icon.svg", alt: "", width: "18", height: "18" }),
+		h("span", { class: "wide-only" }, "Edotor"),
 	);
 }

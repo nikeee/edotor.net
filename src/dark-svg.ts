@@ -1,10 +1,10 @@
 type Rgb = [number, number, number];
 
 /** Body background of the dark theme (see index.css), which shows through the transparent graph */
-const pageBackground: Rgb = [0x21, 0x25, 0x29];
-const lightInk = "#dee2e6";
+const pageBackground: Rgb = [0x1e, 0x1e, 0x1e];
+const lightInk = "#d4d4d4";
 /** For lines that run across light and dark backgrounds alike, like an edge between two white clusters */
-const mixedInk = "#8c939a";
+const mixedInk = "#888888";
 
 const colorParser = document.createElement("canvas").getContext("2d")!;
 

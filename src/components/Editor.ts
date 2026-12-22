@@ -44,11 +44,13 @@ export type EditorProps = {
 	initialValue?: string | undefined;
 	theme: Theme;
 	onChangeValue: (value: string, errorCount: number) => void;
+	onChangeProblems: (count: number) => void;
+	onChangePosition: (line: number, column: number) => void;
 };
 
 export default function Editor(
 	container: HTMLElement,
-	{ initialValue, theme, onChangeValue }: EditorProps,
+	{ initialValue, theme, onChangeValue, onChangeProblems, onChangePosition }: EditorProps,
 ) {
 	// Set before creating, so the editor never paints with the wrong theme
 	setEditorTheme(theme);
@@ -81,11 +83,21 @@ export default function Editor(
 		return e;
 	}
 
-	model.onDidChangeContent(() => {
+	const validate = () => {
 		const newMarkers = service.processor.processAndValidate(model);
-		onChangeValue?.(model.getValue(), newMarkers.length);
 		editor.setModelMarkers(model, "dot", newMarkers);
+		onChangeProblems(newMarkers.length);
+		return newMarkers.length;
+	};
+	model.onDidChangeContent(() => {
+		onChangeValue?.(model.getValue(), validate());
 	});
+	validate();
+
+	e.onDidChangeCursorPosition(({ position }) =>
+		onChangePosition(position.lineNumber, position.column),
+	);
+	onChangePosition(1, 1);
 
 	return e;
 }

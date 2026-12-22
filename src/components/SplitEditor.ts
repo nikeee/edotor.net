@@ -4,14 +4,27 @@ import { getSplitConfig, saveSplitConfig } from "../config.js";
 import { h } from "../dom.js";
 import type { SupportedEngine, SupportedFormat } from "../rendering.js";
 import type { Theme } from "../theme.js";
+import { supportedEngines } from "../viz.js";
 import type { GraphPaneProps } from "./GraphPane.js";
+import ItemSelection from "./ItemSelection.js";
+import Panel from "./Panel.js";
 import SplitPane from "./SplitPane.js";
+import StatusBar from "./StatusBar.js";
+
+const engineDetails: Record<SupportedEngine, string> = {
+	circo: "circular",
+	dot: "layered",
+	fdp: "force-directed",
+	neato: "spring model",
+	osage: "packed clusters",
+	twopi: "radial",
+};
 
 export type SplitEditorHandle = {
 	element: HTMLElement;
+	statusBar: HTMLElement;
 	loadSource: (source: string) => void;
 	getSource: () => string;
-	setEngine: (engine: SupportedEngine) => void;
 	setTheme: (theme: Theme) => void;
 };
 
@@ -21,6 +34,7 @@ export type SplitEditorProps = {
 	engine: SupportedEngine;
 	theme: Theme;
 	onSourceChange: () => void;
+	onEngineChange: (engine: SupportedEngine) => void;
 };
 
 type SplitEditorState = SourceState | ErroredState;
@@ -66,6 +80,7 @@ export default function SplitEditor({
 	engine,
 	theme,
 	onSourceChange,
+	onEngineChange,
 }: SplitEditorProps): SplitEditorHandle {
 	let editor: monaco.editor.IStandaloneCodeEditor | undefined;
 	let updateGraphPane: ((props: GraphPaneProps) => void) | undefined;
@@ -94,14 +109,41 @@ export default function SplitEditor({
 		onResize: sizes => saveSplitConfig(sizes[0]),
 	});
 
+	const statusBar = StatusBar({
+		onClickProblems: () => {
+			editor?.focus();
+			editor?.trigger("status-bar", "editor.action.marker.next", undefined);
+		},
+	});
+
+	const editorBody = Panel(splitPane.left, "Source");
+	const graphBody = Panel(
+		splitPane.right,
+		"Preview",
+		ItemSelection({
+			onChangeItem: newEngine => {
+				engine = newEngine;
+				onEngineChange(newEngine);
+				render();
+			},
+			defaultItem: engine,
+			possibleItems: supportedEngines,
+			details: engineDetails,
+			label: "Engine",
+			className: "engine",
+		}),
+	);
+
 	let editorModule: typeof import("./Editor.js") | undefined;
 	void loadInto(
-		splitPane.left,
+		editorBody,
 		async () => {
 			[editorModule] = await Promise.all([import("./Editor.js"), splitPane.ready]);
-			return editorModule.default(splitPane.left, {
+			return editorModule.default(editorBody, {
 				initialValue: initialSource,
 				theme,
+				onChangeProblems: statusBar.setProblems,
+				onChangePosition: statusBar.setPosition,
 				onChangeValue: (value, errors) => {
 					if (errors === 0) {
 						setState({ dotSrc: value });
@@ -122,13 +164,13 @@ export default function SplitEditor({
 	});
 
 	void loadInto(
-		splitPane.right,
+		graphBody,
 		async () => {
 			const [{ default: GraphPane }] = await Promise.all([
 				import("./GraphPane.js"),
 				splitPane.ready,
 			]);
-			return GraphPane(splitPane.right);
+			return GraphPane(graphBody);
 		},
 		"Could not load graph preview",
 	).then(update => {
@@ -138,15 +180,12 @@ export default function SplitEditor({
 
 	return {
 		element: splitPane.element,
+		statusBar: statusBar.element,
 		loadSource: (source: string) => {
 			editor?.setValue(source);
 			setState({ dotSrc: source });
 		},
 		getSource: () => editor?.getValue() ?? "",
-		setEngine: newEngine => {
-			engine = newEngine;
-			render();
-		},
 		setTheme: newTheme => {
 			theme = newTheme;
 			editorModule?.setEditorTheme(theme);

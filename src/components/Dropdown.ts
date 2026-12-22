@@ -2,10 +2,16 @@ import { h } from "../dom.js";
 
 export interface DropdownItem {
 	display: string;
+	/** Short explanation next to the name */
+	detail?: string | undefined;
 	onClick(): void;
 }
 
-export default function Dropdown(label: (Node | string)[], items: DropdownItem[]) {
+export default function Dropdown(
+	label: (Node | string)[],
+	items: DropdownItem[],
+	className?: string,
+) {
 	const menu = h(
 		"div",
 		{ class: "dropdown-menu", popover: "auto", onclick: () => menu.hidePopover() },
@@ -14,6 +20,7 @@ export default function Dropdown(label: (Node | string)[], items: DropdownItem[]
 				"button",
 				{ type: "button", class: "dropdown-item", onclick: () => item.onClick() },
 				item.display,
+				...(item.detail ? [" ", h("small", {}, item.detail)] : []),
 			),
 		),
 	);
@@ -40,5 +47,5 @@ export default function Dropdown(label: (Node | string)[], items: DropdownItem[]
 		buttons[next]?.focus();
 	};
 
-	return h("li", { class: "dropdown", onkeydown }, toggle, menu);
+	return h("li", { class: `dropdown ${className ?? ""}`.trim(), onkeydown }, toggle, menu);
 }

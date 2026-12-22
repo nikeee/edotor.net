@@ -1,6 +1,6 @@
 import type { ThemePreference } from "../theme.js";
 
-// Icon paths are taken from Feather (https://feathericons.com), like arrow-up-right.svg
+// Icon paths are taken from Feather (https://feathericons.com)
 
 /**
  * @param title Accessible name and tooltip. Without it, the icon is treated as decoration.
@@ -9,14 +9,6 @@ function icon(paths: string, title?: string): SVGSVGElement {
 	const template = document.createElement("template");
 	template.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -0.125em" ${title ? 'role="img"' : 'aria-hidden="true"'}>${title ? `<title>${title}</title>` : ""}${paths}</svg>`;
 	return template.content.firstElementChild as SVGSVGElement;
-}
-
-export function DownloadIcon() {
-	return icon(
-		'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />' +
-			'<polyline points="7 10 12 15 17 10" />' +
-			'<line x1="12" y1="15" x2="12" y2="3" />',
-	);
 }
 
 const themeIconPaths: Record<ThemePreference, string> = {

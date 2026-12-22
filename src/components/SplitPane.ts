@@ -1,17 +1,20 @@
 import { h } from "../dom.js";
 
 /**
- * Two panes side by side with a draggable divider, which can also be moved with the keyboard.
+ * Two panes with a draggable divider, which can also be moved with the keyboard.
+ * They are side by side, or stacked on narrow screens (see index.css).
  */
+
+const stackedQuery = window.matchMedia("(width < 768px)");
 
 type Sizes = [left: number, right: number];
 
 export type SplitPaneProps = {
-	/** Size of the left pane in pixels or as a percentage like "50%" */
+	/** Size of the left pane in pixels or as a percentage like "50%". Stacked panes start at 50%. */
 	defaultSize: number | string;
-	/** Minimum size of the left pane in pixels */
+	/** Minimum size of the left (or upper) pane in pixels */
 	minSize: number;
-	/** Called when the user moves the divider */
+	/** Called when the user moves the divider between panes that are side by side */
 	onResize: (sizes: Sizes) => void;
 };
 
@@ -37,11 +40,10 @@ export default function SplitPane({ defaultSize, minSize, onResize }: SplitPaneP
 	const rightPane = h("div", { class: "split-pane-pane" });
 	const divider = h("div", {
 		role: "separator",
-		"aria-orientation": "vertical",
-		"aria-label": "vertical divider 1",
+		"aria-label": "Resize panes",
 		"aria-valuemin": String(minSize),
 		"aria-description":
-			"Use left and right arrow keys to resize. Hold Shift for larger steps. Press Home or End to minimize or maximize.",
+			"Use the arrow keys to resize. Hold Shift for larger steps. Press Home or End to minimize or maximize.",
 		tabindex: "0",
 		class: "split-pane-divider horizontal",
 		"data-divider-index": "0",
@@ -49,7 +51,8 @@ export default function SplitPane({ defaultSize, minSize, onResize }: SplitPaneP
 	const root = h("div", { class: "split-pane horizontal" }, leftPane, divider, rightPane);
 
 	let sizes: Sizes = [0, 0];
-	let width = 0;
+	/** Width of both panes, or their height when they are stacked */
+	let extent = 0;
 	// Content should only be added once the panes have their size, so a graph is fitted into the right space
 	const { promise: ready, resolve: markReady } = Promise.withResolvers<void>();
 
@@ -61,34 +64,38 @@ export default function SplitPane({ defaultSize, minSize, onResize }: SplitPaneP
 
 	const setSizes = (newSizes: Sizes) => {
 		sizes = newSizes;
-		leftPane.style.width = `${sizes[0]}px`;
-		rightPane.style.width = `${sizes[1]}px`;
+		leftPane.style.flexBasis = `${sizes[0]}px`;
+		rightPane.style.flexBasis = `${sizes[1]}px`;
 		divider.setAttribute("aria-valuenow", String(sizes[0]));
 	};
 
 	const resizeTo = (newSizes: Sizes) => {
 		setSizes(newSizes);
-		onResize(newSizes);
+		if (!stackedQuery.matches) {
+			onResize(newSizes);
+		}
 	};
 
 	new ResizeObserver(([entry]) => {
-		const newWidth = Math.round(entry?.contentRect.width ?? 0);
-		if (newWidth <= 0 || newWidth === width) {
+		const stacked = stackedQuery.matches;
+		divider.setAttribute("aria-orientation", stacked ? "horizontal" : "vertical");
+		const newExtent = Math.round(entry?.contentRect[stacked ? "height" : "width"] ?? 0);
+		if (newExtent <= 0 || newExtent === extent) {
 			return;
 		}
-		const available = newWidth - DIVIDER_SIZE;
+		const available = newExtent - DIVIDER_SIZE;
 		const total = sizes[0] + sizes[1];
-		if (width === 0 || total === 0) {
+		if (extent === 0 || total === 0) {
 			const leftSize =
-				typeof defaultSize === "number"
+				typeof defaultSize === "number" && !stacked
 					? defaultSize
-					: (parseFloat(defaultSize) / 100) * available;
+					: (parseFloat(stacked ? "50%" : String(defaultSize)) / 100) * available;
 			setSizes(fit(leftSize, available));
 		} else {
 			// Keep the proportions when the window is resized
 			setSizes(fit((sizes[0] / total) * available, available));
 		}
-		width = newWidth;
+		extent = newExtent;
 		markReady();
 	}).observe(root);
 
@@ -101,20 +108,22 @@ export default function SplitPane({ defaultSize, minSize, onResize }: SplitPaneP
 		divider.setPointerCapture(event.pointerId);
 		divider.classList.add("dragging");
 
-		const { pointerId, clientX: startX } = event;
+		const { pointerId } = event;
+		const positionOf = (e: PointerEvent) => (stackedQuery.matches ? e.clientY : e.clientX);
+		const start = positionOf(event);
 		const startLeft = sizes[0];
 		let frame: number | undefined;
-		let lastX = startX;
+		let last = start;
 
 		const onMove = (e: PointerEvent) => {
 			if (e.pointerId !== pointerId) {
 				return;
 			}
 			e.preventDefault();
-			lastX = e.clientX;
+			last = positionOf(e);
 			frame ??= requestAnimationFrame(() => {
 				frame = undefined;
-				resizeTo(fit(startLeft + lastX - startX, sizes[0] + sizes[1]));
+				resizeTo(fit(startLeft + last - start, sizes[0] + sizes[1]));
 			});
 		};
 		const onEnd = (e: PointerEvent) => {
@@ -140,7 +149,10 @@ export default function SplitPane({ defaultSize, minSize, onResize }: SplitPaneP
 	// Sizes from before the keyboard was first used, restored by Escape
 	let sizesBeforeKeyboard: Sizes | undefined;
 	divider.addEventListener("keydown", event => {
-		if (!["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(event.key)) {
+		const [decrease, increase] = stackedQuery.matches
+			? ["ArrowUp", "ArrowDown"]
+			: ["ArrowLeft", "ArrowRight"];
+		if (![decrease, increase, "Home", "End", "Escape"].includes(event.key)) {
 			return;
 		}
 		event.preventDefault();
@@ -163,7 +175,7 @@ export default function SplitPane({ defaultSize, minSize, onResize }: SplitPaneP
 				? minSize
 				: event.key === "End"
 					? total
-					: sizes[0] + (event.key === "ArrowLeft" ? -step : step);
+					: sizes[0] + (event.key === decrease ? -step : step);
 		resizeTo(fit(newLeft, total));
 
 		const pixels = (size: number) =>
@@ -175,7 +187,7 @@ export default function SplitPane({ defaultSize, minSize, onResize }: SplitPaneP
 		} else if (event.key === "End") {
 			announce(`Pane 1 maximized to ${pixels(sizes[0])}`);
 		} else {
-			const pane = event.key === "ArrowRight" ? 0 : 1;
+			const pane = event.key === increase ? 0 : 1;
 			announce(`Pane ${pane + 1} resized to ${pixels(sizes[pane])}`);
 		}
 	});

@@ -1,129 +1,64 @@
-/* The navbar is dark in both themes, only the popovers follow the theme */
 .navbar {
-	--navbar-color: rgb(255 255 255 / 55%);
-	--navbar-hover-color: rgb(255 255 255 / 75%);
-	--navbar-active-color: #fff;
-
 	display: flex;
-	flex-wrap: wrap;
+	flex: none;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0.5rem 0.75rem;
-	background-color: #212529;
+	height: calc(var(--control-height) + 0.625rem);
+	padding: 0 0.375rem 0 0.75rem;
+	border-bottom: 1px solid var(--line);
+	background-color: var(--bar-bg);
 }
 
-.navbar-brand {
-	padding: 0.3125rem 0;
-	margin-right: 1rem;
-	font-size: 1.25rem;
-	white-space: nowrap;
-	text-decoration: none;
-}
-
-.navbar-toggler {
-	padding: 0.25rem 0.75rem;
-	border: 1px solid rgb(255 255 255 / 10%);
-	border-radius: 0.375rem;
-	background-color: transparent;
-	color: var(--navbar-color);
-	font-size: 1.25rem;
-	line-height: 1;
-	transition: box-shadow 0.15s ease-in-out;
-}
-
-.navbar-toggler:focus {
-	outline: 0;
-	box-shadow: 0 0 0 0.25rem;
-}
-
-.navbar-toggler-icon {
-	display: inline-block;
-	width: 1.5em;
-	height: 1.5em;
-	vertical-align: middle;
-	background: url("../menu.svg") center / 100% no-repeat;
-}
-
-.navbar-collapse {
-	flex: 1 1 100%;
-}
-
-.navbar-nav {
+.menu-bar {
 	display: flex;
-	flex-direction: column;
+	align-items: center;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.nav-link {
-	display: block;
-	padding: 0.5rem 0;
-	border: 0;
-	background: none;
-	color: var(--navbar-color);
+.navbar-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-right: 0.75rem;
+	color: inherit;
+	font-weight: 600;
 	text-decoration: none;
-	transition: color 0.15s ease-in-out;
+}
+
+.nav-link {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	height: var(--control-height);
+	padding: 0 0.5rem;
+	border: 0;
+	border-radius: 0.25rem;
+	background: none;
+	color: inherit;
+	white-space: nowrap;
 }
 
 .nav-link:hover,
-.nav-link:focus {
-	color: var(--navbar-hover-color);
+.dropdown:has(> :popover-open) > .nav-link {
+	background-color: var(--hover-bg);
 }
 
-.nav-link:focus-visible {
-	outline: 0;
-	box-shadow: 0 0 0 0.25rem rgb(13 110 253 / 25%);
+/* Shows that this is a selection and not a menu of actions */
+.engine > .nav-link::after {
+	content: "";
+	width: 0.3125rem;
+	height: 0.3125rem;
+	margin: -0.1875rem 0.125rem 0;
+	border: solid var(--muted);
+	border-width: 0 1.5px 1.5px 0;
+	rotate: 45deg;
 }
 
-@media (width < 768px) {
-	.navbar-toggler[aria-expanded="false"] + .navbar-collapse {
-		display: none;
-	}
-
-	/* Browsers that cannot animate to "auto" open the menu instantly */
-	@supports (interpolate-size: allow-keywords) {
-		@media (prefers-reduced-motion: no-preference) {
-			.navbar-collapse {
-				interpolate-size: allow-keywords;
-				animation: navbar-expand 0.35s ease;
-			}
-		}
-	}
-}
-
-@keyframes navbar-expand {
-	from {
-		height: 0;
-		overflow: hidden;
-	}
-	to {
-		height: auto;
-		overflow: hidden;
-	}
-}
-
-@media (width >= 768px) {
-	.navbar {
-		flex-wrap: nowrap;
-	}
-
-	.navbar-toggler,
-	.navbar-collapsed-only {
-		display: none;
-	}
-
-	.navbar-collapse {
-		flex-basis: auto;
-	}
-
-	.navbar-nav {
-		flex-direction: row;
-	}
-
-	.nav-link {
-		padding-inline: 0.5rem;
-	}
+:is(.navbar-brand, .nav-link, .dropdown-item, .btn):focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
 }
 
 .dropdown {
@@ -131,154 +66,140 @@
 	anchor-scope: --dropdown;
 }
 
-.dropdown:has(> :popover-open) > .dropdown-toggle {
-	color: var(--navbar-active-color);
-}
-
-.dropdown-toggle {
-	white-space: nowrap;
-}
-
-.dropdown-toggle::after {
-	content: "";
-	display: inline-block;
-	margin-left: 0.255em;
-	vertical-align: 0.255em;
-	border: 0.3em solid transparent;
-	border-top-color: currentColor;
-	border-bottom: 0;
+.dropdown-menu,
+.tooltip {
+	inset: auto;
+	margin: 0.25rem 0;
+	border: 1px solid var(--line);
+	border-radius: 0.375rem;
+	background-color: var(--menu-bg);
+	box-shadow: 0 0.375rem 1rem light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.45));
+	color: var(--body-color);
 }
 
 .dropdown-menu {
 	position-anchor: --dropdown;
 	position-area: bottom span-right;
 	position-try-fallbacks: flip-inline;
-	inset: auto;
-	margin: 0.125rem 0 0;
-	/* As wide as the navbar when that is collapsed, because the list items are */
-	min-width: max(10rem, anchor-size(width));
-	max-height: calc(100% - 0.125rem);
-	padding: 0.5rem 0;
-	border: 1px solid light-dark(rgb(0 0 0 / 17.5%), rgb(255 255 255 / 15%));
-	border-radius: 0.375rem;
-	background-color: var(--body-bg);
-	background-clip: padding-box;
-	color: var(--body-color);
+	min-width: 10rem;
+	max-height: calc(100% - 0.5rem);
+	padding: 0.25rem;
 }
 
 .dropdown-item {
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.5rem;
 	width: 100%;
-	padding: 0.25rem 1rem;
+	height: var(--control-height);
+	padding: 0 0.5rem;
 	border: 0;
+	border-radius: 0.25rem;
 	background-color: transparent;
 	color: inherit;
 	text-align: left;
 	white-space: nowrap;
 }
 
-.dropdown-item:hover,
-.dropdown-item:focus {
-	background-color: light-dark(#f8f9fa, #2b3035);
+.dropdown-item small {
+	color: var(--muted);
+	font-size: 0.75rem;
 }
 
-.dropdown-item:active {
-	background-color: #0d6efd;
-	color: #fff;
+.dropdown-item:hover {
+	background-color: var(--hover-bg);
+}
+
+.dropdown-item:focus-visible {
+	outline-offset: -2px;
+}
+
+.dropdown-item:active,
+.dropdown-item[aria-current="true"] {
+	background-color: light-dark(#d6e6fa, #264a70);
+}
+
+.dropdown-item[aria-current="true"] small {
+	color: inherit;
 }
 
 .btn {
 	anchor-name: --tooltip-button;
-	padding: 0.25rem 0.5rem;
-	border: 1px solid #6c757d;
+	height: var(--control-height);
+	margin-left: 0.375rem;
+	padding: 0 0.75rem;
+	border: 0;
 	border-radius: 0.25rem;
-	background-color: #6c757d;
+	background-color: #1f6fd1;
 	color: #fff;
-	font-size: 0.875rem;
-	user-select: none;
-	transition:
-		background-color 0.15s ease-in-out,
-		border-color 0.15s ease-in-out,
-		box-shadow 0.15s ease-in-out;
+	font-weight: 500;
+	white-space: nowrap;
 }
 
-.btn:hover,
-.btn:focus-visible {
-	border-color: #565e64;
-	background-color: #5c636a;
-}
-
-.btn:focus-visible {
-	outline: 0;
-	box-shadow: 0 0 0 0.25rem rgb(130 138 145 / 50%);
-}
-
-.btn:active {
-	border-color: #51585e;
-	background-color: #565e64;
+.btn:hover {
+	background-color: #1a5fb4;
 }
 
 .tooltip {
-	--tooltip-bg: light-dark(#000, #fff);
-
 	position-anchor: --tooltip-button;
-	position-area: left;
-	position-try-fallbacks: flip-inline;
-	inset: auto;
-	margin: 0 6px 0 0;
-	max-width: 200px;
-	padding: 0.25rem 0.5rem;
-	overflow: visible;
-	border: 0;
-	border-radius: 0.375rem;
-	background-color: var(--tooltip-bg);
-	/* There is an arrow on both sides. Only the side facing the button has a margin, so this cuts off the other. */
-	clip-path: margin-box;
-	color: var(--body-bg);
-	font-size: 0.875rem;
-	text-align: center;
-	opacity: 0;
-	transition:
-		opacity 0.15s linear,
-		display 0.15s allow-discrete,
-		overlay 0.15s allow-discrete;
+	position-area: bottom span-left;
+	padding: 0.25rem 0.625rem;
 }
 
-.tooltip:popover-open {
-	opacity: 0.9;
+/* Both fade in and out, menus also slide out of their button */
+.dropdown-menu,
+.tooltip {
+	opacity: 0;
+	transition:
+		opacity 0.12s ease-out,
+		translate 0.12s ease-out,
+		display 0.12s allow-discrete,
+		overlay 0.12s allow-discrete;
+}
+
+.dropdown-menu {
+	translate: 0 -0.375rem;
+}
+
+/* No second click on an item while the menu fades out */
+.dropdown-menu:not(:popover-open) {
+	pointer-events: none;
+}
+
+:is(.dropdown-menu, .tooltip):popover-open {
+	opacity: 1;
+	translate: 0;
 }
 
 @starting-style {
-	.tooltip:popover-open {
+	:is(.dropdown-menu, .tooltip):popover-open {
 		opacity: 0;
+	}
+
+	.dropdown-menu:popover-open {
+		translate: 0 -0.375rem;
 	}
 }
 
-.tooltip::before,
-.tooltip::after {
-	content: "";
-	position: absolute;
-	top: calc(50% - 0.4rem);
-	border: 0.4rem solid transparent;
-}
-
-.tooltip::before {
-	right: calc(100% - 1px);
-	border-left-width: 0;
-	border-right-color: var(--tooltip-bg);
-}
-
-.tooltip::after {
-	left: calc(100% - 1px);
-	border-right-width: 0;
-	border-left-color: var(--tooltip-bg);
-}
-
 @media (prefers-reduced-motion: reduce) {
-	.navbar-toggler,
-	.nav-link,
-	.btn,
+	.dropdown-menu,
 	.tooltip {
 		transition: none;
+	}
+}
+
+@media (width < 768px) {
+	.navbar-brand {
+		margin-right: 0.25rem;
+	}
+
+	.nav-link {
+		padding: 0 0.375rem;
+	}
+
+	/* The link is still named by its aria-label */
+	.wide-only {
+		display: none;
 	}
 }

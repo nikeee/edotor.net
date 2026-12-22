@@ -1,31 +1,27 @@
 import { h } from "../dom.js";
-import type { SupportedEngine } from "../rendering";
 import { samples } from "../samples/index.js";
 import { type ThemePreference, themePreferences } from "../theme.js";
-import { displayFormats, type ExportableFormat, supportedEngines } from "../viz.js";
+import { displayFormats, type ExportableFormat } from "../viz.js";
 
-import { DownloadIcon, ThemeIcon } from "./Icons.js";
+import { ThemeIcon } from "./Icons.js";
 import ItemMenu from "./ItemMenu.js";
-import ItemSelection from "./ItemSelection.js";
 import SiteLogo from "./SiteLogo.js";
 import TooltipButton from "./TooltipButton.js";
-import Version from "./Version.js";
 
 import "./Navigation.css";
 
 const themeItems = themePreferences.map(preference => ({
 	value: preference,
-	display: preference,
+	display: preference[0]!.toUpperCase() + preference.slice(1),
 }));
 
-const navbarId = "navbar-content";
+const openLink = (url: string) => () => {
+	window.open(url, "_blank", "noopener,noreferrer");
+};
 
 export type NavigationProps = {
 	loadSample: (sampleName: string) => void;
 	exportAs: (format: ExportableFormat) => void;
-
-	currentEngine: SupportedEngine;
-	changeEngine: (engine: SupportedEngine) => void;
 
 	currentTheme: ThemePreference;
 	changeTheme: (theme: ThemePreference) => void;
@@ -36,98 +32,50 @@ export type NavigationProps = {
 export default function Navigation({
 	loadSample,
 	exportAs,
-	currentEngine,
-	changeEngine,
 	currentTheme,
 	changeTheme,
 	share,
 }: NavigationProps) {
 	let themeIcon = ThemeIcon(currentTheme);
 
-	const toggler = h(
-		"button",
-		{
-			class: "navbar-toggler",
-			type: "button",
-			"aria-label": "Toggle navigation",
-			"aria-controls": navbarId,
-			"aria-expanded": "false",
-			onclick: () => {
-				toggler.ariaExpanded = String(toggler.ariaExpanded !== "true");
-			},
-		},
-		h("span", { class: "navbar-toggler-icon" }),
-	);
-
 	const element = h(
 		"nav",
 		{ class: "navbar" },
-		h("a", { class: "navbar-brand", href: "//edotor.net" }, SiteLogo()),
-
-		toggler,
-
 		h(
-			"div",
-			{ class: "navbar-collapse", id: navbarId },
+			"ul",
+			{ class: "menu-bar" },
+			h("li", {}, SiteLogo()),
+			ItemMenu({ onClickItem: loadSample, items: samples, label: ["Samples"] }),
+			ItemMenu({ onClickItem: exportAs, items: displayFormats, label: ["Export"] }),
+			ItemMenu({
+				onClickItem: open => open(),
+				items: [
+					{
+						display: "Graphviz documentation",
+						value: openLink("https://www.graphviz.org/documentation/"),
+					},
+					{
+						display: "Report an issue",
+						value: openLink("https://github.com/nikeee/edotor.net/issues"),
+					},
+				],
+				label: ["Help"],
+			}),
+		),
+		h(
+			"ul",
+			{ class: "menu-bar" },
+			ItemMenu({ onClickItem: changeTheme, items: themeItems, label: [themeIcon] }),
 			h(
-				"ul",
-				{ class: "navbar-nav" },
-				ItemMenu({ onClickItem: loadSample, items: samples, label: ["Load Sample"] }),
-
-				ItemMenu({
-					onClickItem: exportAs,
-					items: displayFormats,
-					label: [DownloadIcon(), " Download"],
-				}),
-
-				ItemSelection({
-					onChangeItem: changeEngine as (engine: string) => void,
-					defaultItem: currentEngine,
-					possibleItems: supportedEngines,
-					label: "Engine:",
-					selectionClassName: "engine",
-				}),
-
-				ItemMenu({
-					onClickItem: changeTheme,
-					items: themeItems,
-					label: [
-						themeIcon,
-						// The collapsed menu is a vertical list, where a lone icon looks lost
-						h("span", { class: "navbar-collapsed-only" }, " Theme"),
-					],
+				"li",
+				{},
+				...TooltipButton({
+					onClick: share,
+					title: "Link copied",
+					children: ["Copy link"],
 				}),
 			),
 		),
-
-		h(
-			"a",
-			{
-				class: "nav-link external-link",
-				target: "_blank",
-				rel: "noopener noreferrer",
-				href: "//www.graphviz.org/documentation/",
-			},
-			"Docs",
-		),
-
-		h(
-			"a",
-			{
-				class: "nav-link external-link",
-				target: "_blank",
-				rel: "noopener noreferrer",
-				href: "//github.com/nikeee/edotor.net",
-			},
-			"Issues",
-		),
-		...(import.meta.env.DEV ? [Version()] : []),
-
-		...TooltipButton({
-			onClick: share,
-			title: "Link copied to clipboard!",
-			children: ["Copy Share Link"],
-		}),
 	);
 
 	return {

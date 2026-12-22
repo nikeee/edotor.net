@@ -5,8 +5,18 @@
 }
 
 :root {
-	--body-color: light-dark(#212529, #dee2e6);
-	--body-bg: light-dark(#fff, #212529);
+	--accent: light-dark(#1f6fd1, #3798f2);
+	--body-color: light-dark(#24272c, #d4d4d4);
+	--muted: light-dark(#5c636f, #a0a0a0);
+	/* Editor and graph. The dark one matches Monaco and is also in dark-svg.ts */
+	--body-bg: light-dark(#fff, #1e1e1e);
+	/* The bars around them */
+	--bar-bg: light-dark(#f3f4f6, #282828);
+	--menu-bg: light-dark(#fff, #2d2d2d);
+	--hover-bg: light-dark(#e3e6ea, #3a3a3a);
+	--line: light-dark(#d5d8de, #3e3e3e);
+	/* Rows of the interface, larger for touch */
+	--control-height: 1.625rem;
 
 	color-scheme: light;
 }
@@ -22,18 +32,11 @@ body {
 	font-family:
 		system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
 		"Liberation Sans", Arial, sans-serif;
+	font-size: 0.8125rem;
 	line-height: 1.5;
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	-webkit-tap-highlight-color: transparent;
-}
-
-a {
-	color: light-dark(#0d6efd, #6ea8fe);
-}
-
-a:hover {
-	color: light-dark(#0a58ca, #8bb9fe);
 }
 
 svg {
@@ -58,73 +61,145 @@ button:not(:disabled) {
 	cursor: pointer;
 }
 
-.external-link::after {
-	content: "";
-	background: url("./arrow-up-right.svg") no-repeat;
-	width: 16px;
-	height: 16px;
-	position: relative;
-	display: inline-block;
-	background-size: 16px;
-	background-position-y: 3px;
-	opacity: 0.5;
+@media (pointer: coarse) {
+	:root {
+		--control-height: 2.25rem;
+	}
 }
-.split-pane {
-	--split-pane-divider-size: 11px;
-	--split-pane-divider-hit-area: 5px;
-	--split-pane-divider-color: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.2));
-	--split-pane-divider-color-hover: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5));
-	--split-pane-focus-color: #2196f3;
-	--split-pane-focus-bg: rgba(33, 150, 243, 0.1);
-	--split-pane-transition-duration: 2s;
 
+.muted {
+	color: var(--muted);
+}
+
+.main-container {
 	display: flex;
-	flex-direction: row;
-	width: 100%;
+	flex-direction: column;
+	height: 100dvh;
+	overflow: clip;
+}
+
+.split-pane {
+	display: flex;
+	flex: 1;
+	min-height: 0;
 	position: relative;
 	overflow: hidden;
-	/* Use viewport units to account for the navbar */
-	height: calc(100vh - 56px);
 }
 
 .split-pane-pane {
-	position: relative;
-	outline: none;
-	overflow: auto;
+	display: flex;
 	flex: none;
+	flex-direction: column;
+	outline: none;
+	overflow: hidden;
+}
+
+.panel-header {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	height: calc(var(--control-height) + 0.375rem);
+	padding: 0 0.375rem 0 0.75rem;
+	border-bottom: 1px solid var(--line);
+	background-color: var(--bar-bg);
+	white-space: nowrap;
+}
+
+.panel-title {
+	margin: 0;
+	font-size: inherit;
+	font-weight: 600;
+}
+
+.panel-body {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+}
+
+.status-bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 1rem;
+	height: 1.5rem;
+	padding: 0 0.75rem;
+	border-top: 1px solid var(--line);
+	background-color: var(--bar-bg);
+	color: var(--muted);
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.status-end {
+	margin-left: auto;
+}
+
+.status-problems {
 	height: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+}
+
+.status-problems:enabled {
+	color: light-dark(#b3261e, #f28b82);
+}
+
+.status-problems:enabled:hover {
+	text-decoration: underline;
+}
+
+.status-problems:focus-visible {
+	outline: 2px solid var(--accent);
 }
 
 /* The divider takes 1px in the layout, the transparent borders widen its hit area */
 .split-pane-divider {
+	--hit-area: 5px;
+
 	flex: none;
 	position: relative;
 	z-index: 1;
 	box-sizing: border-box;
 	user-select: none;
 	touch-action: none;
-	width: var(--split-pane-divider-size);
-	margin: 0 calc(var(--split-pane-divider-hit-area) * -1);
-	border-left: var(--split-pane-divider-hit-area) solid transparent;
-	border-right: var(--split-pane-divider-hit-area) solid transparent;
+	width: calc(1px + 2 * var(--hit-area));
+	margin: 0 calc(var(--hit-area) * -1);
+	border: solid transparent;
+	border-width: 0 var(--hit-area);
 	cursor: col-resize;
 	background-clip: padding-box;
-	background-color: var(--split-pane-divider-color);
-	transition: background-color var(--split-pane-transition-duration) ease;
+	background-color: var(--line);
 }
 
-.split-pane-divider:hover {
-	background-color: var(--split-pane-divider-color-hover);
+.split-pane-divider:hover,
+.split-pane-divider.dragging {
+	background-clip: border-box;
+	background-color: var(--accent);
 }
 
-.split-pane-divider:focus {
-	outline: 2px solid var(--split-pane-focus-color);
+.split-pane-divider:focus-visible {
+	outline: 2px solid var(--accent);
 	outline-offset: -2px;
-	background-color: var(--split-pane-focus-bg);
 }
 
-.split-pane-divider:focus:not(:focus-visible) {
-	outline: none;
+@media (width < 768px) {
+	.split-pane {
+		flex-direction: column;
+	}
+
+	.split-pane-divider {
+		--hit-area: 10px;
+
+		width: auto;
+		height: calc(1px + 2 * var(--hit-area));
+		margin: calc(var(--hit-area) * -1) 0;
+		border-width: var(--hit-area) 0;
+		cursor: row-resize;
+	}
 }
 
 .loading {
@@ -136,7 +211,7 @@ button:not(:disabled) {
 }
 
 .bar-loader {
-	color: light-dark(#000, #fff);
+	color: var(--accent);
 	position: relative;
 	width: 100px;
 	height: 4px;

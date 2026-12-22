@@ -2,42 +2,53 @@ import { h } from "../dom.js";
 
 import Dropdown from "./Dropdown.js";
 
-export type TItem = string;
+export interface ItemSelectionProps<T extends string> {
+	defaultItem: T;
+	possibleItems: readonly T[];
+	/** Short explanation for each item */
+	details: Record<T, string>;
+	onChangeItem(this: void, item: T): void;
 
-export interface ItemSelectionProps {
-	defaultItem: TItem | undefined;
-	possibleItems: TItem[];
-	onChangeItem(this: void, item: TItem): void;
-
+	/** Shown in front of the selected item */
 	label: string;
-	selectionClassName?: string;
+	className: string;
 }
 
-export default function ItemSelection({
+export default function ItemSelection<T extends string>({
 	defaultItem,
 	possibleItems,
+	details,
 	onChangeItem,
 	label,
-	selectionClassName,
-}: ItemSelectionProps) {
+	className,
+}: ItemSelectionProps<T>) {
 	let currentSelection = defaultItem;
-	const selection = h("span", selectionClassName ? { class: selectionClassName } : {});
-	selection.textContent = currentSelection || "";
+	const selection = h("span");
 
-	const handleChange = (newItem: TItem) => {
-		if (currentSelection === undefined || newItem !== currentSelection) {
-			onChangeItem(newItem);
-			currentSelection = newItem;
-			selection.textContent = newItem;
-		}
-	};
-
-	if (import.meta.env.DEV) {
-		console.assert(!!label);
-	}
-
-	return Dropdown(
-		[`${label} `, selection],
-		possibleItems.map(e => ({ display: e, onClick: () => handleChange(e) })),
+	const element = Dropdown(
+		[h("span", { class: "muted" }, `${label} `), selection],
+		possibleItems.map(item => ({
+			display: item,
+			detail: details[item],
+			onClick: () => {
+				if (item !== currentSelection) {
+					onChangeItem(item);
+					currentSelection = item;
+					showSelection();
+				}
+			},
+		})),
+		className,
 	);
+
+	const buttons = element.querySelectorAll(".dropdown-item");
+	const showSelection = () => {
+		selection.textContent = currentSelection;
+		buttons.forEach((button, i) => {
+			button.ariaCurrent = String(possibleItems[i] === currentSelection);
+		});
+	};
+	showSelection();
+
+	return element;
 }

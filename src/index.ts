@@ -50,12 +50,6 @@ function App({ initialText, initialEngine }: AppProps) {
 	onSystemThemeChange(updateTheme);
 
 	const navigation = Navigation({
-		changeEngine: newEngine => {
-			saveLastEngine(engine);
-			engine = newEngine;
-			splitEditor.setEngine(engine);
-		},
-		currentEngine: engine,
 		changeTheme: newPreference => {
 			themePreference = newPreference;
 			saveThemePreference(newPreference);
@@ -110,6 +104,10 @@ function App({ initialText, initialEngine }: AppProps) {
 		format: "svg",
 		engine,
 		theme,
+		onEngineChange: newEngine => {
+			saveLastEngine(engine);
+			engine = newEngine;
+		},
 		onSourceChange: () => {
 			clearTimeout(autoSaveTimeout);
 			autoSaveTimeout = setTimeout(
@@ -119,7 +117,13 @@ function App({ initialText, initialEngine }: AppProps) {
 		},
 	});
 
-	return h("div", { class: "main-container" }, navigation.element, splitEditor.element);
+	return h(
+		"div",
+		{ class: "main-container" },
+		navigation.element,
+		splitEditor.element,
+		splitEditor.statusBar,
+	);
 }
 
 const initialState = mergeStates(getSourceFromUrl(new URL(window.location.href)), getLastState());
