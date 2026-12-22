@@ -1,8 +1,10 @@
 import { editor, KeyCode, KeyMod, languages } from "monaco-editor/editor.js";
 import "monaco-editor/features/register.all.js";
+// register.all.js only contains the semantic tokens of the viewport, which need a range provider
+import "monaco-editor/editor/contrib/semanticTokens/browser/documentSemanticTokens.js";
 import editorWorker from "monaco-editor/editor/editor.worker.js?worker";
 
-import { registerCommands, service } from "../dot-monaco/index.js";
+import { service } from "../dot-monaco/index.js";
 import type { Theme } from "../theme.js";
 
 languages.register(service.language);
@@ -13,11 +15,13 @@ languages.registerHoverProvider("dot", service.hoverProvider);
 languages.registerDefinitionProvider("dot", service.definitionProvider);
 languages.registerDeclarationProvider("dot", service.declarationProvider);
 languages.registerReferenceProvider("dot", service.referenceProvider);
+languages.registerDocumentHighlightProvider("dot", service.documentHighlightProvider);
 languages.registerSelectionRangeProvider("dot", service.selectionRangeProvider);
 languages.registerFoldingRangeProvider("dot", service.foldingRangeProvider);
 languages.registerRenameProvider("dot", service.renameProvider);
 languages.registerCodeActionProvider("dot", service.codeActionProvider);
 languages.registerColorProvider("dot", service.colorProvider);
+languages.registerDocumentSemanticTokensProvider("dot", service.semanticTokensProvider);
 // TODO: Check if we have other providers to register (or if we can implement some)
 
 // Release Ctrl+L so the browser address bar shortcut still works (#41).
@@ -69,9 +73,8 @@ export default function Editor(
 		scrollBeyondLastLine: false,
 		minimap: { enabled: false },
 		automaticLayout: true,
+		"semanticHighlighting.enabled": true,
 	});
-
-	registerCommands(e);
 
 	e.focus();
 

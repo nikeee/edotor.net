@@ -179,6 +179,41 @@ export function asReferences(
 	return references?.map(ref => asLocation(ref)) ?? [];
 }
 
+export function asDocumentHighlights(
+	highlights: ls.DocumentHighlight[],
+): monaco.languages.DocumentHighlight[] {
+	return highlights.map(highlight => ({
+		range: asRange(highlight.range),
+		kind: asDocumentHighlightKind(highlight.kind),
+	}));
+}
+
+function asDocumentHighlightKind(
+	kind: ls.DocumentHighlightKind | undefined,
+): monaco.languages.DocumentHighlightKind {
+	switch (kind) {
+		case ls.DocumentHighlightKind.Read:
+			return monaco.languages.DocumentHighlightKind.Read;
+		case ls.DocumentHighlightKind.Write:
+			return monaco.languages.DocumentHighlightKind.Write;
+		default:
+			return monaco.languages.DocumentHighlightKind.Text;
+	}
+}
+
+export function asRenameLocation(
+	location: { range: ls.Range; placeholder: string } | undefined,
+	position: monaco.Position,
+): monaco.languages.RenameLocation & monaco.languages.Rejection {
+	return location
+		? { range: asRange(location.range), text: location.placeholder }
+		: {
+				range: monaco.Range.fromPositions(position),
+				text: "",
+				rejectReason: "This element cannot be renamed.",
+			};
+}
+
 function asLocation(location: ls.Location): monaco.languages.Location {
 	return {
 		uri: monaco.Uri.parse(location.uri),
@@ -215,26 +250,13 @@ export function asWorkspaceEdit(
 }
 
 export function asCodeActionList(
-	commands: (ls.CodeAction | ls.Command)[] | null | undefined,
+	codeActions: ls.CodeAction[] | null | undefined,
 ): monaco.languages.CodeActionList | null {
-	if (!commands) {
+	if (!codeActions) {
 		return null;
 	}
 
-	const actions: monaco.languages.CodeAction[] = commands.map(command => {
-		if ("command" in command && typeof command.command === "string" && "arguments" in command) {
-			const cmd = command as ls.Command;
-			return {
-				title: cmd.title,
-				command: {
-					id: cmd.command,
-					title: cmd.title,
-					arguments: cmd.arguments,
-				},
-			};
-		}
-
-		const codeAction = command as ls.CodeAction;
+	const actions: monaco.languages.CodeAction[] = codeActions.map(codeAction => {
 		const action: monaco.languages.CodeAction = {
 			title: codeAction.title,
 			kind: codeAction.kind,

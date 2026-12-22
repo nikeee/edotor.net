@@ -1,5 +1,5 @@
 import { createService, type SourceFile } from "dot-language-support";
-import { editor, type languages, type Position } from "monaco-editor/editor.js";
+import type { editor, languages, Position } from "monaco-editor/editor.js";
 import { TextDocument } from "vscode-languageserver-textdocument";
 
 import * as m2p from "./monaco-to-protocol.js";
@@ -18,11 +18,13 @@ export interface MonacoService {
 	definitionProvider: languages.DefinitionProvider;
 	declarationProvider: languages.DeclarationProvider;
 	referenceProvider: languages.ReferenceProvider;
+	documentHighlightProvider: languages.DocumentHighlightProvider;
 	selectionRangeProvider: languages.SelectionRangeProvider;
 	foldingRangeProvider: languages.FoldingRangeProvider;
 	renameProvider: languages.RenameProvider;
 	codeActionProvider: languages.CodeActionProvider;
 	colorProvider: languages.DocumentColorProvider;
+	semanticTokensProvider: languages.DocumentSemanticTokensProvider;
 }
 
 export interface LanguageProcessor {
@@ -166,7 +168,29 @@ export const service = {
 			return p2m.asReferences(refs);
 		},
 	},
+	documentHighlightProvider: {
+		provideDocumentHighlights(model, position) {
+			const data = processor.process(model);
+
+			const highlights = ls.getDocumentHighlights(
+				data.document,
+				data.sourceFile,
+				m2p.asPosition(position.lineNumber, position.column),
+			);
+			return p2m.asDocumentHighlights(highlights);
+		},
+	},
 	renameProvider: {
+		resolveRenameLocation(model, position) {
+			const data = processor.process(model);
+
+			const location = ls.prepareRename(
+				data.document,
+				data.sourceFile,
+				m2p.asPosition(position.lineNumber, position.column),
+			);
+			return p2m.asRenameLocation(location, position);
+		},
 		provideRenameEdits(model, position, newName) {
 			const data = processor.process(model);
 
@@ -183,13 +207,13 @@ export const service = {
 		provideCodeActions(model, range, context) {
 			const data = processor.process(model);
 
-			const commands = ls.getCodeActions(
+			const actions = ls.getCodeActions(
 				data.document,
 				data.sourceFile,
 				m2p.asRange(range),
 				m2p.asCodeActionContext(context),
 			);
-			return p2m.asCodeActionList(commands);
+			return p2m.asCodeActionList(actions);
 		},
 	},
 	colorProvider: {
@@ -211,34 +235,14 @@ export const service = {
 			return p2m.asColorPresentations(res);
 		},
 	},
+	semanticTokensProvider: {
+		getLegend: () => ls.getSemanticTokensLegend(),
+		provideDocumentSemanticTokens(model) {
+			const data = processor.process(model);
+			const tokens = ls.getSemanticTokens(data.document, data.sourceFile);
+			return { data: new Uint32Array(tokens.data) };
+		},
+		releaseDocumentSemanticTokens() {},
+	},
 	processor,
 } satisfies MonacoService;
-
-export function registerCommands(instance: editor.IStandaloneCodeEditor) {
-	for (const command of ls.getAvailableCommands()) {
-		editor.registerCommand(command, (_accessor, ...args: unknown[]) => {
-			const m = instance.getModel();
-			if (m === null) return;
-
-			const data = processor.process(m);
-			const doc = data.document;
-			const edits = ls.executeCommand(doc, data.sourceFile, {
-				command,
-				arguments: args,
-			});
-			if (edits) {
-				const changes = edits.edit.changes;
-				if (changes) {
-					const modelChanges = changes[doc.uri];
-					if (modelChanges) {
-						const editOps = modelChanges.map(e => ({
-							range: p2m.asRange(e.range),
-							text: e.newText,
-						}));
-						m.pushEditOperations([], editOps, () => []);
-					}
-				}
-			}
-		});
-	}
-}
