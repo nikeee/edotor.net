@@ -35,6 +35,7 @@ export default class Graph {
 
 	constructor() {
 		this.element.className = "graph";
+		new ResizeObserver(() => this.#resize()).observe(this.element);
 	}
 
 	update(props: GraphProps) {
@@ -76,6 +77,8 @@ export default class Graph {
 
 		const container = this.element;
 		removeChildren(container);
+		this.#panZoomContainer?.destroy();
+		this.#panZoomContainer = undefined;
 
 		if (element && isValidRendering(element)) {
 			// It is important to add the element before creating the zoom container
@@ -84,9 +87,31 @@ export default class Graph {
 			const zoomContainer = createZoomWrapper(element);
 			zoomContainer.zoom(0.8);
 
-			this.#panZoomContainer?.destroy();
 			this.#panZoomContainer = zoomContainer;
 		}
+	}
+
+	/** Scales the graph with its container and keeps the same part of it in the center */
+	#resize() {
+		const panZoom = this.#panZoomContainer;
+		// The scale would be lost if the pane is closed completely
+		if (!panZoom || !this.element.clientWidth || !this.element.clientHeight) {
+			return;
+		}
+		const zoom = panZoom.getZoom();
+		const pan = panZoom.getPan();
+		const before = panZoom.getSizes();
+
+		panZoom.resize();
+		// Relative to the size at which the graph fits, which has just changed
+		panZoom.zoom(zoom);
+
+		const after = panZoom.getSizes();
+		const scale = after.realZoom / before.realZoom;
+		panZoom.pan({
+			x: after.width / 2 - (before.width / 2 - pan.x) * scale,
+			y: after.height / 2 - (before.height / 2 - pan.y) * scale,
+		});
 	}
 }
 

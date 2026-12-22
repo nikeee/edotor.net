@@ -105,8 +105,8 @@ function App({ initialText, initialEngine }: AppProps) {
 		engine,
 		theme,
 		onEngineChange: newEngine => {
-			saveLastEngine(engine);
 			engine = newEngine;
+			saveLastEngine(engine);
 		},
 		onSourceChange: () => {
 			clearTimeout(autoSaveTimeout);
