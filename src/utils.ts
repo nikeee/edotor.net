@@ -46,7 +46,10 @@ export const getFullUrl = (): string => {
 export const getShareUrl = (data: ShareData): string => {
 	const compressedBytes = deflate(data.source, { level: 9 });
 	const b64 = compressedBytes.toBase64({ alphabet: "base64url" });
-	return `${getFullUrl()}?engine=${encodeURIComponent(data.engine)}#deflate:${b64}`;
+	const url = new URL(getFullUrl());
+	url.searchParams.set("engine", data.engine);
+	url.hash = `deflate:${b64}`;
+	return url.toString();
 };
 
 /**

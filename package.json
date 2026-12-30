@@ -7,7 +7,7 @@
   "author": "Niklas Mollenhauer",
   "type": "module",
   "scripts": {
-    "test": "tsc",
+    "test": "tsc && vp test run",
     "build": "vp build",
     "ci": "vp lint --type-aware --type-check --deny-warnings -f github",
     "lint": "vp lint --type-aware",
